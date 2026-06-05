@@ -130,7 +130,20 @@ font-size:64px;
 
 font-weight:bold;
 
-...
+background:
+
+linear-gradient(
+90deg,
+#8b5cf6,
+#d946ef,
+#ec4899
+);
+
+-webkit-background-clip:text;
+
+-webkit-text-fill-color:
+
+transparent;
 }
 
 .stats{
@@ -450,4 +463,3 @@ scale(1);
 
 }
 
-}
