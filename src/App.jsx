@@ -1,173 +1,186 @@
-import { useState,useEffect } from "react"
+import "./App.css";
+import confetti from "canvas-confetti";
+import { useEffect, useState } from "react";
 
 function App() {
+  const [tasks, setTasks] = useState(() => {
+    const saved = localStorage.getItem("tasks");
 
-  const [tasks,setTasks] = useState(()=>{
+    return saved ? JSON.parse(saved) : [];
+  });
 
-  const savedTasks =
-    localStorage.getItem(
-      "tasks"
-    )
+  const [newTask, setNewTask] = useState("");
 
-  if(savedTasks){
+  useEffect(() => {
+    localStorage.setItem(
+      "tasks",
+      JSON.stringify(tasks)
+    );
+  }, [tasks]);
 
-    return JSON.parse(
-      savedTasks
-    )
+  function addTask() {
+    if (!newTask.trim()) return;
 
+    const task = {
+      text: newTask,
+      completed: false,
+    };
+
+    setTasks([...tasks, task]);
+
+    setNewTask("");
   }
 
-  return []
+  function completeTask(index) {
+    const updated = [...tasks];
 
-})
-useEffect(()=>{
+    updated[index].completed =
+      !updated[index].completed;
 
-  localStorage.setItem(
-    "tasks",
-    JSON.stringify(tasks)
-  )
+    setTasks(updated);
 
-},[tasks])
-
-  const [newTask,setNewTask] = useState("")
-
-  function addTask(){
-
-  const taskObject={
-
-    text:newTask,
-
-    completed:false
-
+    if (updated[index].completed) {
+      confetti({
+        particleCount: 140,
+        spread: 100,
+        origin: {
+          y: 0.6,
+        },
+      });
+    }
   }
 
-  setTasks(
+  function deleteTask(index) {
+    const updated =
+      tasks.filter(
+        (_, i) => i !== index
+      );
 
-    [...tasks,taskObject]
+    setTasks(updated);
+  }
 
-  )
-
-  setNewTask("")
-
-}
+  const completedTasks =
+    tasks.filter(
+      task => task.completed
+    ).length;
 
   return (
+    <div className="container">
 
-    <div style={{
-      padding:"30px",
-      fontFamily:"Arial"
-    }}>
+      <h1 className="title">
+        Taskify
+      </h1>
 
-      <h1>Student Dashboard</h1>
+      <div className="stats">
 
-      <input
+        <div className="stat-card">
 
-        value={newTask}
+          <h2>{tasks.length}</h2>
 
-        onChange={(event)=>{
+          <p>Total Tasks</p>
 
-          setNewTask(
-            event.target.value
-          )
+        </div>
 
-        }}
+        <div className="stat-card">
 
-        placeholder="Enter Task"
+          <h2>{completedTasks}</h2>
 
-      />
+          <p>Completed</p>
 
-      <button
-        onClick={addTask}
-      >
+        </div>
 
-        Add
+      </div>
 
-      </button>
+      <div className="input-section">
+
+        <input
+          className="input-box"
+          value={newTask}
+          placeholder="Add something..."
+          onChange={(e) =>
+            setNewTask(
+              e.target.value
+            )
+          }
+        />
+
+        <button
+          className="add-btn"
+          onClick={addTask}
+        >
+
+          Add
+
+        </button>
+
+      </div>
 
       {
 
-       tasks.map((task,index)=>{
+        tasks.map(
+          (task,index)=>{
 
-  return(
+            return(
 
-    <div
-      style={{
-        border:"1px solid black",
-        padding:"15px",
-        margin:"10px",
-        borderRadius:"10px"
-      }}
-    >
+              <div
+                className="task-card"
+                key={index}
+              >
 
-      <span style={{
+                <span
+                  className={
+                    task.completed
+                    ?
+                    "completed"
+                    :
+                    ""
+                  }
+                >
 
-textDecoration:
+                  {task.text}
 
-task.completed
+                </span>
 
-?
+                <div className="button-group">
 
-"line-through"
+                  <button
+                    onClick={()=>
+                      completeTask(
+                        index
+                      )
+                    }
+                  >
 
-:
+                    ✓
 
-"none"
+                  </button>
 
-}}>
+                  <button
+                    onClick={()=>
+                      deleteTask(
+                        index
+                      )
+                    }
+                  >
 
-{task.text}
+                    ✕
 
-</span>
-     <button
+                  </button>
 
-onClick={()=>{
+                </div>
 
-const updatedTasks=[...tasks]
+              </div>
 
-updatedTasks[index].completed=
-
-!updatedTasks[index].completed
-
-setTasks(updatedTasks)
-
-}}
-
->
-
-Complete
-
-</button>
-      <button
-
-        onClick={()=>{
-
-          const updatedTasks =
-            tasks.filter(
-              (_,i)=> i!==index
             )
 
-          setTasks(updatedTasks)
+          }
 
-        }}
-
-      >
-
-        Delete
-
-      </button>
-
-    </div>
-
-  )
-
-})
+        )
 
       }
 
     </div>
-
-  )
-
+  );
 }
 
-export default App
+export default App;
